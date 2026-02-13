@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Operation: Valentine (Anime Edition)</title>
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#1b1035;
+      --card:#121a33cc;
+      --txt:#f4f6ff;
+      --muted:#b9c0ff;
+      --accent:#ff5ea8;
+      --accent2:#7cf5ff;
+      --danger:#ff3b3b;
+      --ok:#39ff88;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--txt);
+      min-height:100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(1200px 600px at 10% 10%, #2a1a60 0%, transparent 60%),
+        radial-gradient(900px 500px at 90% 20%, #0e5a6c 0%, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+    .wrap{
+      max-width:900px;
+      margin:0 auto;
+      padding:24px 16px 70px;
+    }
+    .title{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(22px, 3.2vw, 34px);
+      letter-spacing:.2px;
+    }
+    .badge{
+      padding:8px 10px;
+      border:1px solid #ffffff22;
+      border-radius:14px;
+      background:#00000033;
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .card{
+      position:relative;
+      border:1px solid #ffffff1f;
+      border-radius:22px;
+      padding:18px;
+      background:var(--card);
+      box-shadow: 0 16px 50px #00000055;
+      backdrop-filter: blur(8px);
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(800px 200px at 20% 0%, #ff5ea833, transparent 60%),
+                  radial-gradient(700px 250px at 90% 30%, #7cf5ff22, transparent 60%);
+      pointer-events:none;
+      filter:saturate(1.2);
+    }
+    .content{ position:relative; z-index:1; }
+    .row{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .panel{
+      flex: 1 1 260px;
+      border:1px solid #ffffff1a;
+      border-radius:18px;
+      padding:14px;
+      background:#0a0f22aa;
+    }
+    .panel h3{
+      margin:0 0 8px;
+      font-size:16px;
+    }
+    .muted{ color:var(--muted); }
+    .dialog{
+      border-left:3px solid var(--accent2);
+      padding:10px 12px;
+      border-radius:12px;
+      background:#071023bb;
+      margin:12px 0;
+      line-height:1.35;
+    }
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    button{
+      border:0;
+      border-radius:16px;
+      padding:12px 14px;
+      color:var(--txt);
+      background:#2b2f55;
+      cursor:pointer;
+      font-weight:700;
+      letter-spacing:.2px;
+      transition: transform .06s ease, opacity .2s ease;
+      box-shadow: 0 10px 25px #00000044;
+      user-select:none;
+    }
+    button:hover{ transform: translateY(-1px); }
+    button:active{ transform: translateY(1px) scale(.99); }
+    .primary{
+      background: linear-gradient(135deg, var(--accent), #ff8bd1);
+      color:#1a0620;
+    }
+    .secondary{
+      background: linear-gradient(135deg, #2b2f55, #1a2044);
+      border:1px solid #ffffff22;
+    }
+    .danger{
+      background: linear-gradient(135deg, #ff3b3b, #ff8c8c);
+      color:#22080b;
+    }
+    .tiny{
+      font-size:12px;
+      padding:10px 12px;
+      border-radius:14px;
+      opacity:.95;
+    }
+    .meter{
+      height:12px;
+      border-radius:999px;
+      background:#ffffff12;
+      overflow:hidden;
+      border:1px solid #ffffff1a;
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width .35s ease;
+    }
+    .pill{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      background:#0000002a;
+      border:1px solid #ffffff1a;
+      font-size:12px;
+      color:var(--muted);
+      margin:6px 6px 0 0;
+    }
+    .sceneTag{
+      display:inline-block;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#0000002a;
+      border:1px solid #ffffff1a;
+      color:var(--muted);
+      font-size:12px;
+      margin-bottom:10px;
+    }
+    .footerNote{
+      margin-top:14px;
+      font-size:12px;
+      color:var(--muted);
+      opacity:.9;
+    }
+
+    /* The arena for the No button antics */
+    .arena{
+      position:relative;
+      height:170px;
+      border-radius:18px;
+      border:1px dashed #ffffff33;
+      background:#00000025;
+      overflow:hidden;
+      margin-top:10px;
+    }
+    .noBtn{
+      position:absolute;
+      left:16px;
+      top:16px;
+    }
+    .yesBtn{
+      min-width:170px;
+    }
+
+    /* confetti */
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:9999;
+    }
+    .confetti span{
+      position:absolute;
+      top:-20px;
+      width:10px;
+      height:16px;
+      border-radius:2px;
+      opacity:.9;
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      to{
+        transform: translateY(110vh) rotate(720deg);
+        opacity:1;
+      }
+    }
+
+    /* ghost pop */
+    .ghost{
+      font-size:54px;
+      filter: drop-shadow(0 10px 18px #00000088);
+      animation: pop .35s ease-out;
+    }
+    @keyframes pop{
+      0%{ transform: scale(.6); opacity:.4; }
+      100%{ transform: scale(1); opacity:1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">
+      <div>
+        <h1>Operation: Valentine 💘 (Anime Boss Fight Edition)</h1>
+        <div class="muted">A tiny click-game made with love + mild chaos.</div>
+      </div>
+      <div class="badge" id="progressBadge">Scene 1 / 4</div>
+    </div>
+
+    <div class="card">
+      <div class="content">
+        <div class="sceneTag" id="sceneTag">🎬 Scene 1: The Sick-in-Bed Arc</div>
+
+        <div class="dialog" id="dialog">
+          <div><b>Narrator:</b> The Hero is down… neck pain debuff ⚡🤕 and Work has been spamming “deadline” attacks.</div>
+          <div class="muted" style="margin-top:6px;">Only one thing can restore HP: Love, biriyani, potato… and a Genjutsu-level “YES”.</div>
+        </div>
+
+        <div class="row" id="panels">
+          <div class="panel">
+            <h3>🩹 Status</h3>
+            <div class="pill">🤕 Neck Pain: <b>Severe</b></div>
+            <div class="pill">🛌 Bed Mode: <b>ON</b></div>
+            <div class="pill">🎮 COD Cravings: <b>High</b></div>
+            <div class="footerNote">Doctor Itachi says: “Rest. Hydrate. Accept Valentine quest.”</div>
+          </div>
+
+          <div class="panel">
+            <h3>🎯 Your Mission</h3>
+            <div class="muted">Complete 3 micro-quests to unlock the final question.</div>
+            <div style="margin-top:10px;">
+              <div class="muted" style="margin-bottom:6px;">Quest Progress</div>
+              <div class="meter"><div class="fill" id="questFill"></div></div>
+              <div class="footerNote" id="questText">0 / 3 quests completed</div>
+            </div>
+
+            <div class="btns">
+              <button class="primary" id="startBtn">Start Quest</button>
+              <button class="secondary" id="skipBtn" title="(Not recommended if you enjoy living)">Skip (dangerous)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="questArea" style="margin-top:14px;"></div>
+
+        <div id="finalArea" style="display:none; margin-top:14px;">
+          <div class="dialog">
+            <div><b>Boss Level:</b> “Will you be my Valentine?”</div>
+            <div class="muted" style="margin-top:6px;">Choose wisely… Itachi is watching 👁️‍🗨️</div>
+          </div>
+
+          <div class="arena" id="arena">
+            <button class="primary yesBtn" id="yesBtn">✅ YES (like a legend)</button>
+            <button class="danger noBtn" id="noBtn">❌ NO (try)</button>
+          </div>
+
+          <div class="dialog" id="reaction" style="display:none;">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <div class="ghost">👻</div>
+              <div>
+                <div><b>You:</b> I KNEW YOU LOVE ME SOOOOOOOOOOO MUUUUUUUCCCCCCHHHHH 😭💘</div>
+                <div class="muted" style="margin-top:6px;">
+                  Reward unlocked: <b>Biryani + Potato + COD break</b> (and I will NOT make fun of you… for 10 minutes).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="footerNote">
+            Tip: If he’s sick, add a final line like “No stress, just smile and rest — I’m here.” ❤️
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script>
+  // --- State ---
+  const totalQuests = 3;
+  let completed = 0;
+  let scene = 1;
+
+  const progressBadge = document.getElementById('progressBadge');
+  const sceneTag = document.getElementById('sceneTag');
+  const questFill = document.getElementById('questFill');
+  const questText = document.getElementById('questText');
+  const questArea = document.getElementById('questArea');
+  const finalArea = document.getElementById('finalArea');
+
+  const startBtn = document.getElementById('startBtn');
+  const skipBtn = document.getElementById('skipBtn');
+
+  // --- Helpers ---
+  function setScene(n){
+    scene = n;
+    progressBadge.textContent = `Scene ${scene} / 4`;
+    const tags = [
+      "🎬 Scene 1: The Sick-in-Bed Arc",
+      "🍛 Scene 2: The Biryani Buff",
+      "🥔 Scene 3: The Potato Pact",
+      "💘 Scene 4: Final Boss — The YES Button"
+    ];
+    sceneTag.textContent = tags[scene - 1] || tags[0];
+  }
+
+  function updateProgress(){
+    const pct = Math.round((completed / totalQuests) * 100);
+    questFill.style.width = `${pct}%`;
+    questText.textContent = `${completed} / ${totalQuests} quests completed`;
+    if(completed >= totalQuests){
+      setScene(4);
+      questArea.innerHTML = "";
+      finalArea.style.display = "block";
+    }
+  }
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  // --- Quests ---
+  function quest1(){
+    setScene(2);
+    questArea.innerHTML = `
+      <div class="panel">
+        <h3>Quest 1: Biryani Meter 🍛</h3>
+        <div class="muted">Charge the biryani craving meter to 100% to restore HP.</div>
+        <div style="margin-top:10px;" class="meter"><div class="fill" id="bFill"></div></div>
+        <div class="footerNote" id="bText">0%</div>
+        <div class="btns">
+          <button class="primary" id="bBtn">Add one spoon 🍛</button>
+          <button class="secondary tiny" id="bTease">Tease him (danger)</button>
+        </div>
+      </div>
+    `;
+    let p = 0;
+    const bFill = document.getElementById('bFill');
+    const bText = document.getElementById('bText');
+
+    document.getElementById('bBtn').onclick = () => {
+      p = clamp(p + 25, 0, 100);
+      bFill.style.width = p + "%";
+      bText.textContent = `${p}% (mmm biryani)`;
+      if(p >= 100){
+        completed++;
+        questArea.innerHTML = `<div class="dialog"><b>Unlocked:</b> Biryani Buff +25 happiness ✅</div>`;
+        updateProgress();
+        setTimeout(nextQuest, 650);
+      }
+    };
+
+    document.getElementById('bTease').onclick = () => {
+      // playful: he gets defensive
+      bText.textContent = "He got defensive… 😤 Quick, switch to food bribery!";
+      p = clamp(p + 10, 0, 100);
+      bFill.style.width = p + "%";
+    };
+  }
+
+  function quest2(){
+    setScene(3);
+    questArea.innerHTML = `
+      <div class="panel">
+        <h3>Quest 2: Potato Pact 🥔</h3>
+        <div class="muted">Choose the correct offering to calm the battlefield.</div>
+        <div class="btns">
+          <button class="secondary" data-a="0">🥬 Salad (suspicious)</button>
+          <button class="primary" data-a="1">🥔 Potato (the true love language)</button>
+          <button class="secondary" data-a="0">🍍 Pineapple (enemy)</button>
+        </div>
+        <div class="footerNote" id="pRes">Pick wisely.</div>
+      </div>
+    `;
+    const pRes = document.getElementById('pRes');
+    [...questArea.querySelectorAll('button[data-a]')].forEach(btn=>{
+      btn.onclick = () => {
+        if(btn.dataset.a === "1"){
+          pRes.innerHTML = `<b>Correct!</b> Potato diplomacy successful ✅`;
+          completed++;
+          updateProgress();
+          setTimeout(nextQuest, 650);
+        }else{
+          pRes.textContent = "Wrong choice. Luffy ate it. Try again. 🍖";
+        }
+      };
+    });
+  }
+
+  function quest3(){
+    setScene(3);
+    questArea.innerHTML = `
+      <div class="panel">
+        <h3>Quest 3: Watch Lore ⌚</h3>
+        <div class="muted">Answer to unlock the final boss.</div>
+        <div class="dialog" style="margin-top:10px;">
+          <b>Question:</b> What did he gift you that instantly increased your “wife happiness stat”?
+        </div>
+        <div class="btns">
+          <button class="secondary" data-w="0">🎧 Headphones</button>
+          <button class="primary" data-w="1">⌚ A mechanical watch + your first Apple Watch</button>
+          <button class="secondary" data-w="0">🧦 Socks (legendary?)</button>
+        </div>
+        <div class="footerNote" id="wRes">Choose the canon answer.</div>
+      </div>
+    `;
+    const wRes = document.getElementById('wRes');
+    [...questArea.querySelectorAll('button[data-w]')].forEach(btn=>{
+      btn.onclick = () => {
+        if(btn.dataset.w === "1"){
+          wRes.innerHTML = `<b>Canon confirmed.</b> Respect +100 ✅`;
+          completed++;
+          updateProgress();
+          setTimeout(nextQuest, 650);
+        }else{
+          wRes.textContent = "Not canon. Itachi says: ‘You lack hatred.’ Try again. 👁️";
+        }
+      };
+    });
+  }
+
+  function nextQuest(){
+    if(completed === 0) quest1();
+    else if(completed === 1) quest2();
+    else if(completed === 2) quest3();
+  }
+
+  // --- Buttons ---
+  startBtn.onclick = () => nextQuest();
+
+  skipBtn.onclick = () => {
+    // comedic: skipping is "dangerous"
+    questArea.innerHTML = `
+      <div class="dialog">
+        <b>Warning:</b> Skip attempt detected. Jiraiya appears and bonks you gently: “Do the quests.” 🐸
+      </div>
+    `;
+  };
+
+  // --- Final Boss: No button dodges ---
+  const arena = document.getElementById('arena');
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const reaction = document.getElementById('reaction');
+
+  function moveNoButton(){
+    const rect = arena.getBoundingClientRect();
+    const bw = noBtn.offsetWidth;
+    const bh = noBtn.offsetHeight;
+
+    // random positions within arena bounds
+    const x = Math.random() * (rect.width - bw - 16) + 8;
+    const y = Math.random() * (rect.height - bh - 16) + 8;
+
+    noBtn.style.left = `${x}px`;
+    noBtn.style.top  = `${y}px`;
+  }
+
+  function genjutsuMessage(){
+    noBtn.textContent = "👁️ Genjutsu: NO blocked";
+    setTimeout(()=> noBtn.textContent = "❌ NO (try)", 900);
+  }
+
+  // make it hard to click NO
+  ["mouseenter","touchstart"].forEach(evt=>{
+    noBtn.addEventListener(evt, () => {
+      moveNoButton();
+      genjutsuMessage();
+      // slightly shrink over time
+      const scale = Math.max(0.65, (parseFloat(noBtn.dataset.scale || "1") - 0.06));
+      noBtn.dataset.scale = scale.toFixed(2);
+      noBtn.style.transform = `scale(${scale})`;
+    }, {passive:true});
+  });
+
+  // if they actually click NO, still dodge + message
+  noBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    moveNoButton();
+    genjutsuMessage();
+  });
+
+  // YES triggers celebration
+  yesBtn.addEventListener("click", () => {
+    reaction.style.display = "block";
+    spawnConfetti(120);
+    yesBtn.disabled = true;
+    noBtn.disabled = true;
+    yesBtn.textContent = "✅ YES (locked in)";
+    noBtn.style.opacity = 0.35;
+  });
+
+  function spawnConfetti(count){
+    const holder = document.getElementById("confetti");
+    holder.innerHTML = "";
+    const w = window.innerWidth;
+
+    for(let i=0;i<count;i++){
+      const s = document.createElement("span");
+      const left = Math.random()*w;
+      const dur = 2.2 + Math.random()*2.4;
+      const delay = Math.random()*0.4;
+      const rot = Math.random()*360;
+
+      // random-ish bright colors (no fixed palette)
+      const r = Math.floor(120 + Math.random()*135);
+      const g = Math.floor(120 + Math.random()*135);
+      const b = Math.floor(120 + Math.random()*135);
+      s.style.background = `rgb(${r},${g},${b})`;
+
+      s.style.left = `${left}px`;
+      s.style.transform = `rotate(${rot}deg)`;
+      s.style.animationDuration = `${dur}s`;
+      s.style.animationDelay = `${delay}s`;
+
+      holder.appendChild(s);
+    }
+
+    setTimeout(()=> holder.innerHTML = "", 5200);
+  }
+
+  // init
+  setScene(1);
+  updateProgress();
+</script>
+</body>
+</html>
